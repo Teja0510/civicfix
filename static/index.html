@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4"><title>CivicFix · City operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="login-screen" class="login-screen">
+    <div class="login-art"><div class="art-top"><div class="brand-mark">c<span>+</span></div><span class="art-label">YOUR CITY, IN GOOD HANDS</span></div><div class="art-copy"><div class="eyebrow light"><i></i> A better way to get things fixed</div><h1>Small fixes.<br><em>Better</em> neighborhoods.</h1><p>One place to report civic issues, follow progress, and help your community thrive.</p></div><div class="city-scene"><div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div><div class="building b-one"><i></i><i></i><i></i><i></i></div><div class="building b-two"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="building b-three"><i></i><i></i><i></i><i></i></div><div class="tree"><b></b></div><div class="tree tree-small"><b></b></div><div class="road"></div><div class="road-line"></div></div><div class="art-footer"><span>✳ &nbsp; Built for the people who make a city</span><span>DEMO MUNICIPALITY · INDIA</span></div></div>
+    <div class="login-panel"><div class="login-top"><span class="brand"><span class="brand-mark">c<span>+</span></span> civicfix</span><span class="login-note">New here? <button class="text-button" onclick="showRegister()">Create account</button></span></div>
+      <div class="login-form-wrap"><div class="eyebrow"><i></i> CIVIC OPERATIONS PORTAL</div><h2 id="login-title">Welcome back</h2><p class="muted" id="login-subtitle">Sign in to your CivicFix workspace.</p>
+        <form id="login-form" onsubmit="login(event)"><label>Email address<input id="email" type="email" placeholder="you@example.com" required autocomplete="username"></label><label>Password<input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password"></label><button class="button primary full" type="submit">Sign in <span>→</span></button></form>
+        <form id="register-form" class="hidden" onsubmit="register(event)"><label>Full name<input id="reg-name" required placeholder="Your name"></label><label>Email address<input id="reg-email" type="email" required placeholder="you@example.com"></label><label>Phone number<input id="reg-phone" required placeholder="+91 98765 43210"></label><label>Password<input id="reg-password" type="password" minlength="8" required placeholder="At least 8 characters"></label><button class="button primary full">Create account <span>→</span></button><button type="button" class="text-button back-login" onclick="showLogin()">Back to sign in</button></form>
+        <div class="demo-box"><div class="demo-title"><span class="demo-icon">✳</span><div><b>Try the live demo</b><small>Choose a role to explore the workspace</small></div><span class="demo-arrow">⌄</span></div><div class="demo-roles"><button onclick="demoLogin('admin@civicfix.demo','admin')"><span class="role-avatar admin">A</span><span><b>City administrator</b><small>Municipal overview</small></span><span class="arrow">↗</span></button><button onclick="demoLogin('head@civicfix.demo','head')"><span class="role-avatar head">H</span><span><b>Department head</b><small>Team & approvals</small></span><span class="arrow">↗</span></button><button onclick="demoLogin('employee@civicfix.demo','employee')"><span class="role-avatar employee">E</span><span><b>Department employee</b><small>Assigned work</small></span><span class="arrow">↗</span></button><button onclick="demoLogin('citizen@civicfix.demo','citizen')"><span class="role-avatar citizen">C</span><span><b>Citizen</b><small>Report & track issues</small></span><span class="arrow">↗</span></button></div></div>
+        <div class="login-safe"><span>◈</span> Your information is private and secure</div>
+      </div><div class="login-bottom"><span>© 2026 CivicFix</span><span>Local demonstration · No external services</span></div>
+    </div>
+  </section>
+  <div id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar"><a class="brand side-brand" href="#" onclick="navigate('overview');return false"><span class="brand-mark">c<span>+</span></span><span>civicfix<small>COMMUNITY SERVICES</small></span></a><div class="workspace-label">WORKSPACE <button title="Switch workspace">⌄</button></div><div class="workspace-card"><span class="workspace-icon">⌂</span><span><b>Central Municipality</b><small>City operations</small></span><span class="online-dot"></span></div><nav id="main-nav"></nav><div class="sidebar-bottom"><div class="weather-card"><span class="weather-icon">☀</span><div><b>Good day, city</b><small>Let’s keep things moving.</small></div></div><button class="profile-card" onclick="logout()"><span class="user-avatar" id="side-avatar">A</span><span><b id="side-name">User</b><small id="side-role">Role</small></span><span class="profile-more">···</span></button></div></aside>
+    <main class="main"><header class="topbar"><button class="mobile-menu" onclick="toggleMobileNav()" aria-label="Open navigation">☰</button><div class="breadcrumbs"><span>Central Municipality</span><span class="crumb-sep">/</span><b id="crumb-title">Overview</b></div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="icon-button" title="Search" onclick="document.getElementById('global-search')?.focus()">⌕</button><button class="icon-button notification-button" title="Notifications" onclick="openNotifications()">♧<i id="notification-dot" class="notification-dot hidden"></i></button><span class="top-divider"></span><button class="top-profile" onclick="logout()"><span class="user-avatar" id="top-avatar">A</span><span><b id="top-name">User</b><small id="top-role">Role</small></span><span class="chevron">⌄</span></button></div></header>
+      <div id="view" class="view"><div class="loading"><span class="spinner"></span> Loading your workspace…</div></div>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
