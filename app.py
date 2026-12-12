@@ -21,6 +21,7 @@ UPLOAD_DIR = Path(os.getenv("STORAGE_PATH", ROOT / "uploads"))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 APP = Flask(__name__, static_folder="static", static_url_path="/static")
 APP.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+app = APP  # Render's Flask runtime recognizes a top-level WSGI app.
 
 CATEGORIES = ["WATER_SUPPLY", "ROAD_DAMAGE", "WASTE_MANAGEMENT", "DRAINAGE", "STREETLIGHT", "SANITATION", "PUBLIC_HEALTH", "PARKS", "OTHER"]
 PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
@@ -39,6 +40,10 @@ DEPTS = [
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+def demo_mode():
+    default="false" if os.getenv("APP_ENV", "development").lower()=="production" else "true"
+    return os.getenv("DEMO_MODE",default).lower() in ("1","true","yes","on")
 
 def connect():
     db = sqlite3.connect(DB_PATH)
@@ -65,6 +70,16 @@ def init_db():
     if not db.execute("SELECT 1 FROM departments LIMIT 1").fetchone():
         for name, cats, desc in DEPTS:
             db.execute("INSERT INTO departments VALUES(?,?,?,?,1,?)", (str(uuid.uuid4()), name, desc, cats, now()))
+    if not demo_mode():
+        demo_emails=("citizen@civicfix.demo","employee@civicfix.demo","roads@civicfix.demo","head@civicfix.demo","admin@civicfix.demo","sysadmin@civicfix.demo")
+        db.executemany("UPDATE users SET is_active=0 WHERE email=?",[(email,) for email in demo_emails])
+        initial_email=(os.getenv("INITIAL_ADMIN_EMAIL") or "").strip().lower()
+        initial_password=os.getenv("INITIAL_ADMIN_PASSWORD") or ""
+        if initial_email and len(initial_password)>=16 and not db.execute("SELECT 1 FROM users WHERE role IN ('ADMIN','SYSTEM_ADMIN') AND is_active=1").fetchone():
+            admin_id=str(uuid.uuid4())
+            try: db.execute("INSERT INTO users VALUES(?,?,?,?,?,'ADMIN',NULL,1,?)",(admin_id,"CivicFix Administrator",initial_email,"",hash_password(initial_password),now()))
+            except sqlite3.IntegrityError: pass
+        db.commit(); db.close(); return
     if not db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
         dep = {r["name"]: r["id"] for r in db.execute("SELECT id,name FROM departments")}
         demo = [
@@ -598,4 +613,4 @@ def too_large(_): return error("Upload is too large. Maximum request size is 8 M
 
 init_db()
 if __name__ == "__main__":
-    APP.run(host=os.getenv("HOST","127.0.0.1"),port=int(os.getenv("APP_PORT","8000")),debug=os.getenv("APP_ENV","development")=="development")
+    APP.run(host=os.getenv("HOST","127.0.0.1"),port=int(os.getenv("PORT",os.getenv("APP_PORT","8000"))),debug=os.getenv("APP_ENV","development")=="development")

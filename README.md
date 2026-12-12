@@ -79,3 +79,11 @@ python -m unittest discover -s tests -v
 - The classifier is deterministic keyword matching. Its scores are heuristic, its output requires staff review, and it does not use an external AI service.
 - In-memory API pagination is backed by SQLite queries; larger production deployments should add database migrations, rate limiting, managed secrets/storage, backups, monitoring, and deployment hardening.
 - Demo credentials are intentionally simple and must never be reused for a public deployment. Use HTTPS, a managed authentication service, rotated secrets, and production security review before exposing this application outside localhost.
+
+## Render deployment
+
+The `render.yaml` Blueprint configures the Flask web service, health check, and a 1 GB persistent disk mounted at `/var/data`; SQLite and uploads are both stored there. It runs one web instance because a local SQLite database must not be shared across multiple instances. Production mode disables the seeded demo accounts. During the first Render setup, set `INITIAL_ADMIN_EMAIL` and a unique `INITIAL_ADMIN_PASSWORD` of at least 16 characters in Render's secret prompts. The administrator is created on first boot. Do not use a demo password for this account.
+
+The Blueprint uses Render's Starter web plan because Render does not provide persistent disks to free web services. Current published pricing lists the Starter web service at $7/month and disk at $0.25/GB/month; a 1 GB disk makes the listed base cost about $7.25/month before any applicable taxes or usage charges. Confirm the current price and get the account owner's approval before creating the service. The free web plan loses local files at restart, and Render's free Postgres expires after 30 days, so neither is configured for CivicFix's persistent demo data. See [Render pricing](https://render.com/pricing), [free plan limitations](https://render.com/docs/free), and [persistent disks](https://render.com/docs/disks).
+
+To deploy after the Blueprint has been pushed to GitHub, sign in to Render, choose **New → Blueprint**, connect the public `Teja0510/civicfix` repository, review the paid web plan and disk, enter the initial administrator email and password in Render's prompts, and create the Blueprint. Render will show the public `onrender.com` URL when its first deploy finishes.

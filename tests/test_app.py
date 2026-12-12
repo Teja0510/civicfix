@@ -119,6 +119,25 @@ class CivicFixWorkflowTests(unittest.TestCase):
     def test_health_and_sla_monitor_are_available(self):
         self.assertEqual(self.client.get("/api/health").get_json()["data"]["status"], "healthy")
 
+    def test_production_seed_disables_demo_accounts_and_bootstraps_admin(self):
+        original_path=app.DB_PATH
+        previous={key:__import__("os").environ.get(key) for key in ("APP_ENV","DEMO_MODE","INITIAL_ADMIN_EMAIL","INITIAL_ADMIN_PASSWORD")}
+        try:
+            import os
+            app.DB_PATH=Path(self.temp.name)/"production.db"
+            os.environ["APP_ENV"]="production"; os.environ["DEMO_MODE"]="false"
+            os.environ["INITIAL_ADMIN_EMAIL"]="operator@example.test"; os.environ["INITIAL_ADMIN_PASSWORD"]="long-unique-production-secret"
+            app.init_db(); db=app.connect()
+            demo=db.execute("SELECT COUNT(*) FROM users WHERE email LIKE '%@civicfix.demo' AND is_active=1").fetchone()[0]
+            admin=db.execute("SELECT role FROM users WHERE email='operator@example.test'").fetchone()
+            db.close()
+            self.assertEqual(demo,0); self.assertEqual(admin["role"],"ADMIN")
+        finally:
+            app.DB_PATH=original_path
+            for key,value in previous.items():
+                if value is None: os.environ.pop(key,None)
+                else: os.environ[key]=value
+
     def test_citizen_can_rate_a_closed_complaint_once(self):
         token = self.login("citizen@civicfix.demo", "citizen")
         rows = self.client.get("/api/complaints?status=CLOSED", headers=self.headers(token)).get_json()["data"]
